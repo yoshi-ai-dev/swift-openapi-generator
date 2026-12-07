@@ -131,7 +131,8 @@ extension TypesFileTranslator {
                 typeName: typeName,
                 userDescription: overrides.userDescription ?? coreContext.description,
                 isNullable: coreContext.nullable,
-                allowedValues: allowedValues
+                allowedValues: allowedValues,
+                isOpen: coreContext.vendorExtensions[Constants.RawEnum.openExtensionKey]?.value as? Bool == true
             )
             return [enumDecl]
         case let .integer(coreContext, _):

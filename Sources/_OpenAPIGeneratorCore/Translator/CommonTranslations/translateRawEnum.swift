@@ -68,6 +68,8 @@ extension FileTranslator {
     ///   document.
     ///   - isNullable: Whether the enum schema is nullable.
     ///   - allowedValues: The enumerated allowed values.
+    ///   - isOpen: Whether the enum keeps a value it does not list in an
+    ///   `undocumented(String)` case instead of failing to decode (Yoshi fork).
     /// - Throws: A `GenericError` if a disallowed value is encountered.
     /// - Returns: A declaration of the specified raw value-based enum schema.
     func translateRawEnum(
@@ -75,7 +77,8 @@ extension FileTranslator {
         typeName: TypeName,
         userDescription: String?,
         isNullable: Bool,
-        allowedValues: [AnyCodable]
+        allowedValues: [AnyCodable],
+        isOpen: Bool = false
     ) throws -> Declaration {
         var cases: OrderedSet<EnumCase> = []
         func addIfUnique(id: EnumCaseID, caseName: String) throws {
@@ -128,6 +131,16 @@ extension FileTranslator {
         switch backingType {
         case .string: baseConformance = Constants.RawEnum.baseConformanceString
         case .integer: baseConformance = Constants.RawEnum.baseConformanceInteger
+        }
+        if isOpen, backingType == .string {
+            return try translateRawRepresentableEnum(
+                typeName: typeName,
+                conformances: Constants.RawEnum.conformances + ["RawRepresentable"],
+                userDescription: userDescription,
+                cases: cases.map { ($0.caseName, $0.literal) },
+                unknownCaseName: Constants.RawEnum.openUnknownCaseName,
+                unknownCaseDescription: "A value this client does not know."
+            )
         }
         let conformances = [baseConformance] + Constants.RawEnum.conformances
         return try translateRawRepresentableEnum(

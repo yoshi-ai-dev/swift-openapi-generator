@@ -170,6 +170,12 @@ enum Constants {
 
         /// The types that every enum conforms to.
         static let conformances: [String] = ["Codable", "Hashable", "Sendable", "CaseIterable"]
+
+        /// The vendor extension that marks a string enum open (Yoshi fork).
+        static let openExtensionKey: String = "x-yoshi-open-enum"
+
+        /// The case an open enum decodes an unlisted value into (Yoshi fork).
+        static let openUnknownCaseName: String = "undocumented"
     }
 
     /// Constants related to generated oneOf enums.

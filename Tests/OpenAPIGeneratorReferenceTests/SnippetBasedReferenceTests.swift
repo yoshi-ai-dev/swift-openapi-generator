@@ -1347,6 +1347,55 @@ final class SnippetBasedReferenceTests: XCTestCase {
         )
     }
 
+    func testComponentsSchemasOpenStringEnum() throws {
+        try self.assertSchemasTranslation(
+            """
+            schemas:
+              MyEnum:
+                type: string
+                x-yoshi-open-enum: true
+                enum:
+                  - one
+                  - two
+            """,
+            """
+            public enum Schemas {
+                @frozen public enum MyEnum: Codable, Hashable, Sendable, CaseIterable, RawRepresentable {
+                    case one
+                    case two
+                    case undocumented(Swift.String)
+                    public init?(rawValue: Swift.String) {
+                        switch rawValue {
+                        case "one":
+                            self = .one
+                        case "two":
+                            self = .two
+                        default:
+                            self = .undocumented(rawValue)
+                        }
+                    }
+                    public var rawValue: Swift.String {
+                        switch self {
+                        case let .undocumented(string):
+                            return string
+                        case .one:
+                            return "one"
+                        case .two:
+                            return "two"
+                        }
+                    }
+                    public static var allCases: [Self] {
+                        [
+                            .one,
+                            .two
+                        ]
+                    }
+                }
+            }
+            """
+        )
+    }
+
     func testComponentsSchemasStringEnumWithDuplicates() throws {
         try self.assertSchemasTranslation(
             ignoredDiagnosticMessages: ["Duplicate enum value, skipping"],
